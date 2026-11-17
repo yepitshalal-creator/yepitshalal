@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { createServerSupabase } from './supabase/server';
+import { createClient } from '@supabase/supabase-js';
 import type { HygieneRecord } from './hygiene/display';
 import type {
   EvidenceStrength,
@@ -9,6 +9,16 @@ import type {
   RestaurantPhoto,
   RestaurantVideo,
 } from './types';
+
+// Every read here is the same for every visitor, so it goes through a client
+// that reads no cookies. The cookie client (lib/supabase/server.ts) made the
+// restaurant and "Is it halal?" pages build fresh on every visit, which is how
+// crawlers used up the Hobby plan's server CPU (site paused 5 Nov to 5 Dec 2026).
+function publicClient() {
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    auth: { persistSession: false },
+  });
+}
 
 export interface SourceLink {
   source: 'fsa' | 'overture' | 'osm' | 'owner_submission';
@@ -87,7 +97,7 @@ const KIND_ORDER: Record<string, number> = {
 export const getRestaurantBySlug = cache(async function getRestaurantBySlug(
   slug: string
 ): Promise<FullRestaurant | null> {
-  const supabase = createServerSupabase();
+  const supabase = publicClient();
 
   const { data: restaurant } = await supabase
     .from('restaurants_with_coords')
@@ -237,7 +247,7 @@ export interface NearbyPlace {
  * that record is gone or was itself merged. One step only, never a chain.
  */
 export const mergedTargetSlug = cache(async function mergedTargetSlug(id: string): Promise<string | null> {
-  const { data } = await createServerSupabase()
+  const { data } = await publicClient()
     .from('restaurants')
     .select('slug')
     .eq('id', id)
@@ -255,7 +265,7 @@ export const getNearbyWithEvidence = cache(async function getNearbyWithEvidence(
   restaurant: { id: string; lat: number; lng: number },
   limit = 6
 ): Promise<NearbyPlace[]> {
-  const supabase = createServerSupabase();
+  const supabase = publicClient();
   const { data } = await supabase.rpc('search_restaurants', {
     p_lat: restaurant.lat,
     p_lng: restaurant.lng,

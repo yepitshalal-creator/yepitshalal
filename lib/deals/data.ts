@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { dealsDb } from '@/lib/deals/db';
+import { dealsDb, dealsDbKept } from '@/lib/deals/db';
 import { statusFor } from '@/lib/halalPages';
 import type { HalalStatus } from '@/lib/types';
 import type { DealRow, DealState } from './rules';
@@ -20,6 +20,22 @@ export const getDealState = cache(async (restaurantId: string): Promise<DealStat
     return null;
   }
 });
+
+/**
+ * The deal card on a restaurant page, or null. Read through the kept client, so
+ * the page can be kept for an hour like the rest of it: a card can show for up
+ * to an hour after a deal ends, and claim_deal() refuses the claim if so.
+ */
+export async function getShownDeal(restaurantId: string): Promise<DealRow | null> {
+  try {
+    const { data, error } = await dealsDbKept(3600).rpc('deal_state', { p_restaurant_id: restaurantId });
+    if (error || !data) return null;
+    const state = data as DealState;
+    return state.state === 'live' ? state.deal : null;
+  } catch {
+    return null;
+  }
+}
 
 /** The deal a diner can claim right now, or null. */
 export async function getClaimableDeal(restaurantId: string): Promise<DealRow | null> {

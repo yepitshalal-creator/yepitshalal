@@ -26,11 +26,18 @@ import { ArrowRightIcon, GlobeIcon, MapPinIcon, NavigationIcon, PhoneIcon, Warni
 // branches of the same chain, and places nearby that have evidence. It never
 // says more than the evidence does, whatever the question in its title.
 
-// Read fresh on every visit. The label is the whole point of the page, and a
-// kept copy can be served once after it has gone stale, so a label that
-// changed could still show the old one. Until 2026-10-02 the header made every
-// page dynamic and this was implicit; now it has to be said.
-export const dynamic = 'force-dynamic';
+// Kept for up to an hour, the same as the restaurant page that shows the same
+// label. Until 2026-11-17 this page was built fresh on every visit, and with
+// 11,778 of them in the sitemap, crawlers alone used up the Hobby plan's 4 CPU
+// hours and Vercel paused the site (5 Nov to 5 Dec 2026). A label that changes
+// can show its old value for up to an hour, as on the restaurant page.
+export const revalidate = 3600;
+
+// The empty list means no page is built ahead; without it Next 14 builds this
+// page fresh on every visit, whatever revalidate says.
+export async function generateStaticParams() {
+  return [];
+}
 
 const LINK = 'font-semibold text-accent-ink hover:underline';
 

@@ -12,9 +12,11 @@ import type { HalalStatus } from '@/lib/types';
 // sitemap; this is for people, and for the links that tell a crawler which
 // pages matter.
 
-// Read fresh on every visit: each chain is listed with its answer, built from
-// its branches' labels, and a kept copy could show one that has changed.
-export const dynamic = 'force-dynamic';
+// Kept for up to an hour, like the single place pages: each chain is listed
+// with its answer, built from its branches' labels, so a label that changed
+// can show its old value for up to an hour. Built fresh on every visit until
+// 2026-11-17, when server CPU paused the site.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'Is it halal? London restaurant chains, A to Z',

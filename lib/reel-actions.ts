@@ -331,7 +331,10 @@ export async function submitOwnershipClaim(restaurantId: string, formData: FormD
     .select('slug, name')
     .eq('id', restaurantId)
     .maybeSingle();
-  if (r?.slug) revalidateAdminPath(`/restaurant/${r.slug}`);
+  if (r?.slug) {
+    revalidateAdminPath(`/restaurant/${r.slug}`);
+    revalidateAdminPath(`/restaurant/${r.slug}/claim`);
+  }
   revalidateAdminPath('/admin/claims');
 
   // Somebody asking to run a listing is business, so info@.

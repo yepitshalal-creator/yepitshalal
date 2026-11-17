@@ -6,9 +6,34 @@ import { SparkleIcon, ArrowRightIcon } from './icons';
 import { Free } from './Free';
 
 /**
+ * The box on a restaurant page: the same for everyone, so the page can be kept
+ * and served without building it again. It links to /restaurant/<slug>/claim,
+ * where OwnershipCta below checks who is signed in. Until 2026-11-17 that check
+ * sat on the restaurant page itself and made every visit build the page fresh
+ * (server CPU paused the site, 5 Nov to 5 Dec 2026).
+ */
+export function ClaimInvite({ slug }: { slug: string }) {
+  return (
+    <div className="rounded-2xl border border-dashed border-black/15 p-5">
+      <p className="flex items-start gap-2.5 text-sm leading-relaxed text-muted">
+        <SparkleIcon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent-ink" />
+        <span>
+          Do you run this place?{' '}
+          <Link href={`/restaurant/${slug}/claim`} className="font-semibold text-accent-ink hover:underline">
+            Claim it
+          </Link>{' '}
+          to post a reel and keep the details right. The first reel is <Free>free</Free>.
+        </span>
+      </p>
+    </div>
+  );
+}
+
+/**
  * The self-serve half of restaurant access: an owner asks here, an admin
  * approves in /admin/claims. Admins can also link an account directly from the
  * restaurant's admin page, which is the faster path for one we already know.
+ * Shown on /restaurant/<slug>/claim, which is built fresh for each visitor.
  */
 export async function OwnershipCta({
   restaurantId,
@@ -54,7 +79,7 @@ export async function OwnershipCta({
           <span>
             Do you run this place?{' '}
             <Link
-              href={`/sign-in?next=${encodeURIComponent(`/restaurant/${slug}#claim`)}`}
+              href={`/sign-in?next=${encodeURIComponent(`/restaurant/${slug}/claim`)}`}
               className="font-semibold text-accent-ink hover:underline"
             >
               Sign in

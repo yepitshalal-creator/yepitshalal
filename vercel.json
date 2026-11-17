@@ -1,8 +1,24 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "buildCommand": "next build",
   "installCommand": "npm install",
   "regions": ["fra1"],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": {
+            "re": "(AhrefsBot|SemrushBot|MJ12bot|DotBot|BLEXBot|DataForSeoBot|PetalBot|Barkrowler|serpstatbot|SeekportBot|MegaIndex|AwarioBot|Bytespider|CCBot|meta-externalagent|ImagesiftBot|Timpibot|Amazonbot|magpie-crawler)"
+          }
+        }
+      ],
+      "mitigate": { "action": "deny" }
+    }
+  ],
   "crons": [
     { "path": "/api/cron/deals-daily", "schedule": "0 7 * * *" },
     { "path": "/api/cron/deals-weekly", "schedule": "0 8 * * 1" },

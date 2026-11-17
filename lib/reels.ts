@@ -75,7 +75,7 @@ function shuffle<T>(arr: T[]): T[] {
  * filter is here so the intent is readable at the call site too.
  */
 export async function getPublishedReels(restaurantId: string): Promise<Reel[]> {
-  const supabase = createServerSupabase();
+  const supabase = publicClient();
   const { data } = await supabase
     .from('restaurant_reels')
     .select('*')

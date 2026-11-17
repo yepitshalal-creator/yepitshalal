@@ -20,9 +20,17 @@ import type { HalalStatus } from '@/lib/types';
 // the chain says on its own website is quoted separately, as its words, not as
 // a check of any kitchen.
 
-// Read fresh on every visit, like the single place pages: the answer is built
-// from the branches' labels, and a kept copy could show one that has changed.
-export const dynamic = 'force-dynamic';
+// Kept for up to an hour, like the single place pages: the answer is built
+// from the branches' labels, so a label that changed can show its old value
+// for up to an hour. Built fresh on every visit until 2026-11-17, when server
+// CPU paused the site.
+export const revalidate = 3600;
+
+// The empty list means no page is built ahead; without it Next 14 builds this
+// page fresh on every visit, whatever revalidate says.
+export async function generateStaticParams() {
+  return [];
+}
 
 const LINK = 'font-semibold text-accent-ink hover:underline';
 const ORDER: HalalStatus[] = ['fully_halal', 'halal_options', 'unverified', 'unknown'];

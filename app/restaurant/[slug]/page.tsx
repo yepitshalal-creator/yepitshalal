@@ -15,13 +15,13 @@ import { distanceWords, nearestStation, stationWords } from '@/lib/nearestStatio
 import { OpenStatusBadge } from '@/components/OpenStatusBadge';
 import { HeroPhotos } from '@/components/HeroPhotos';
 import { ReelShowcase } from '@/components/ReelShowcase';
-import { OwnershipCta } from '@/components/OwnershipCta';
+import { ClaimInvite } from '@/components/OwnershipCta';
 import { OpeningHoursList } from '@/components/OpeningHoursList';
 import { HygieneBadge } from '@/components/HygieneBadge';
 import { HygienePanel } from '@/components/HygienePanel';
 import { OffersList } from '@/components/OffersList';
 import { DealCard } from '@/components/deals/DealCard';
-import { getClaimableDeal } from '@/lib/deals/data';
+import { getShownDeal } from '@/lib/deals/data';
 import { RestaurantCard } from '@/components/RestaurantCard';
 import { ShareButton } from '@/components/ShareButton';
 import { SaveButton } from '@/components/SaveButton';
@@ -56,6 +56,14 @@ const SOURCE_CREDIT: Record<string, string> = {
 
 const BUTTON =
   'inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full border border-line bg-white px-5 text-sm font-semibold text-ink transition hover:border-ink/30 active:scale-[0.98] sm:flex-none';
+
+// Built on the first visit, then kept for up to an hour (the layout's
+// revalidate). The empty list means no page is built ahead; without it Next 14
+// builds this page fresh on every visit, and crawlers did that until server
+// CPU paused the site (5 Nov to 5 Dec 2026).
+export async function generateStaticParams() {
+  return [];
+}
 
 function hostOf(url: string): string | null {
   try {
@@ -118,7 +126,7 @@ export default async function RestaurantPage({ params }: { params: { slug: strin
     isActivePartner(restaurant.id),
     getNearbyWithEvidence(restaurant),
     getNearestPrayerSpaces(restaurant.lat, restaurant.lng, 3),
-    getClaimableDeal(restaurant.id),
+    getShownDeal(restaurant.id),
   ]);
 
   const title = displayTitle(restaurant);
@@ -550,7 +558,7 @@ export default async function RestaurantPage({ params }: { params: { slug: strin
 
           {/* /owners sends a picked restaurant here, as #claim. */}
           <div id="claim" className="scroll-mt-24">
-            <OwnershipCta restaurantId={restaurant.id} slug={restaurant.slug} />
+            <ClaimInvite slug={restaurant.slug} />
           </div>
 
           {restaurant.isListed && !hasGenuineCheck && (
