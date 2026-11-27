@@ -13,12 +13,15 @@ import { foodKind } from './whyListed';
  * It never says more than the evidence does. "Yes" only appears for a place
  * with strong evidence that all its meat is halal; everything else says what is
  * actually known, and every answer ends by pointing at the restaurant itself.
+ *
+ * Written short on purpose. Every sentence is one idea, because this text is
+ * read on a phone, translated by browsers and spoken aloud by assistants.
  */
 
 export interface HalalAnswer {
   /** "Yes", "Partly", "Not confirmed", "Worth asking". The short answer. */
   verdict: string;
-  /** A full sentence, 20 to 40 words, safe to publish anywhere. */
+  /** Several short sentences, safe to publish anywhere. */
   sentence: string;
 }
 
@@ -60,7 +63,7 @@ export function halalAnswerFor(options: {
         : 'It serves a kind of food that is often halal in London.';
       return {
         verdict: 'Worth asking',
-        sentence: `Worth asking. ${why} Nobody has checked ${name}, and we have found nothing it or anyone else has said about its meat. That is a reason to ask, not an answer.`,
+        sentence: `Worth asking. ${why} Nobody has checked ${name}. We have not found anything said about its meat, by them or by anyone else. That is a reason to ask, not an answer.`,
       };
     }
     default:

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHero } from '@/components/PageHero';
 import { PageBody } from '@/components/PageLayout';
+import { CheckIcon } from '@/components/icons';
 import { inlineLink, noteWarm, sectionTitle } from '@/components/prose';
 import { RecordingChoice } from '@/components/RecordingChoice';
 import { CONTACT_EMAIL } from '@/lib/site';
@@ -52,12 +53,12 @@ export const metadata: Metadata = {
 const COLLECTED: [string, string, string][] = [
   [
     'Your email address',
-    'If you sign in, ask to be told when we reach your area, send feedback and leave an address, ask for a language, submit a restaurant, or request a verification.',
+    'Only if you do one of these. Sign in. Ask to be told when we reach your area. Send feedback and leave an address. Ask for a language. Add a restaurant. Or ask for a verification.',
     'Kept while your account exists, or until you ask us to remove it.',
   ],
   [
     'What you write to us',
-    'Feedback, language requests, restaurant details you submit, and anything you send about your own restaurant. If we write back, we keep a copy of our reply with it.',
+    'Feedback, language requests, restaurant details you send us, and anything you tell us about your own restaurant. If we write back, we keep a copy of our reply with it.',
     'Kept for two years, so we can see whether we fixed the thing you told us about.',
   ],
   [
@@ -72,7 +73,7 @@ const COLLECTED: [string, string, string][] = [
   ],
   [
     'Payment details',
-    'Handled entirely by Stripe. We never see or store your card. We keep the Stripe customer and subscription identifiers so we know you are a supporter.',
+    'Handled entirely by Stripe. We never see or store your card. We keep the Stripe customer and subscription IDs, so we know you are a supporter.',
     'Kept while your support is active, then as long as tax rules require.',
   ],
   [
@@ -104,10 +105,20 @@ const COLLECTED: [string, string, string][] = [
 
 const PROCESSORS: [string, string, string][] = [
   ['Supabase', 'Database, sign in, and photo storage.', 'https://supabase.com/privacy'],
-  ['Vercel', 'Hosting, and privacy friendly visitor analytics.', 'https://vercel.com/legal/privacy-policy'],
+  ['Vercel', 'Hosting, and visitor counts that do not follow you.', 'https://vercel.com/legal/privacy-policy'],
   ['PostHog', 'Counting which pages and buttons get used, seeing where people tap and scroll, timing how fast pages load, and spotting pages that break. If you say yes, it also records your visit. Its servers are in the EU.', 'https://posthog.com/privacy'],
   ['Stripe', 'Payments, if you support us, buy a priority verification, or top up deal credit.', 'https://stripe.com/gb/privacy'],
-  ['Resend', 'Delivering what you send through a form on this site to our own inbox, so a person reads it, sending our reply back to you, and sending the emails that ask restaurants about their photos. It does not track whether you open it.', 'https://resend.com/legal/privacy-policy'],
+  ['Resend', 'Sending what you type in a form here to our own inbox, so a person reads it. Sending our reply back to you. And sending the emails that ask restaurants about their photos. It does not track whether you open them.', 'https://resend.com/legal/privacy-policy'],
+];
+
+const SHORT_VERSION = [
+  'You can use the whole site without telling us who you are.',
+  'Search, the map, restaurant pages and prayer spaces all work signed out.',
+  'When you search near you, we use your location to find food close by, then throw it away. We do not keep a history of it.',
+  'We only ask for your email if you do something that needs it. Like signing in, or sending us a note.',
+  'We never sell your data, and we never share it for ads. We use no ad cookies.',
+  'We only record your visit if you say yes. You can change your answer at any time.',
+  `Want a copy of what we hold, or want it deleted? Email ${CONTACT_EMAIL}. You do not have to say why.`,
 ];
 
 const RIGHTS = [
@@ -126,15 +137,22 @@ export default function PrivacyPage() {
       <PageBody>
       <div>
 
+      {/* The short version, in plain words, on the page's one surface. The long
+          version below is the same promises with the detail the law wants, so
+          this card has to stay true to it: change one, check the other. */}
       <div className={noteWarm}>
-        <h2 className="font-display text-lg font-semibold text-ink">
-          You can use the whole site without telling us who you are
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-ink/80">
-          Search, the map, every restaurant page and the prayer spaces work signed out.
-          When you search near yourself, your location is sent to our server to find what
-          is nearby and is then thrown away. We do not store it, and we do not build a
-          history of where you have searched. We only record a visit if you say yes.
+        <h2 className="font-display text-lg font-semibold text-ink">The short version</h2>
+        <ul className="mt-3 space-y-2 text-sm leading-relaxed text-ink/80">
+          {SHORT_VERSION.map((line) => (
+            <li key={line} className="flex items-start gap-2.5">
+              <CheckIcon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent-ink" strokeWidth={2} />
+              <span>{line}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 border-t border-sand-line pt-3 text-sm leading-relaxed text-subtle">
+          That is the lowdown. Below is the same thing in full detail, with the longer words
+          the law likes. Read on if that is your idea of fun.
         </p>
       </div>
 
@@ -182,9 +200,9 @@ export default function PrivacyPage() {
 
       <h2 className={`mt-12 ${sectionTitle}`}>Cookies</h2>
       <p className="mt-2 text-sm leading-relaxed text-muted">
-        We do not use advertising or tracking cookies. Our visitor analytics, from
-        Vercel, does not use cookies and does not follow you between sites. If you sign
-        in, Supabase sets a cookie that keeps you signed in, because you asked to be
+        We use no advertising cookies and no tracking cookies. Our visitor counts come from
+        Vercel. They use no cookies and do not follow you between sites. If you sign in,
+        Supabase sets a cookie that keeps you signed in. It is there because you asked to be
         signed in.
       </p>
       <p className="mt-3 text-sm leading-relaxed text-muted">
@@ -248,8 +266,8 @@ export default function PrivacyPage() {
         ))}
       </ul>
       <p className="mt-3 text-sm leading-relaxed text-muted">
-        Some of them run servers outside the UK. Where that happens, the transfer relies
-        on the safeguards in their agreements with us.
+        Some of them keep servers outside the UK. When that happens, our written agreement
+        with them is what keeps your data safe.
       </p>
 
       <h2 className={`mt-12 ${sectionTitle}`}>What you can ask for</h2>

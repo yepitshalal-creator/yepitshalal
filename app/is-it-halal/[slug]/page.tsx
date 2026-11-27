@@ -34,8 +34,9 @@ export const dynamic = 'force-dynamic';
 
 const LINK = 'font-semibold text-accent-ink hover:underline';
 
+// The title carries the same word as the badge on the page. When there is no
+// status at all, there is no badge either, so the title says Not known.
 function verdictWord(status: ReturnType<typeof statusFor>): string {
-  if (status === 'unknown') return 'Not checked yet';
   return status ? halalLabel(status) : 'Not known';
 }
 
