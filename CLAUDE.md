@@ -17,12 +17,9 @@ record something, say so rather than guessing.
 
 ## Non negotiables
 
-- **Never fabricate halal facts.** Tri-state `true`/`false`/`null`. Unknown is
-  never "no". Labels come only from a completed verification
-- **Only compliant data sources.** FSA, OSM, postcodes.io, Wikimedia Commons,
-  licensed Unsplash, owner uploads. No scraping Google or TripAdvisor, no Google
-  Places Photos API
-- **No em dashes** in any copy, comment, or reply. Rewrite the sentence
+- **Never fabricate halal facts.** Master rule: `02 Standing rules/Never fabricate halal facts.md` in the vault
+- **Only compliant data sources.** Master list: `02 Standing rules/Only compliant data sources.md` in the vault
+- **No em dashes.** Master rule: `02 Standing rules/No em dashes.md` in the vault
 - **Stripe is livemode only.** Never test by completing a checkout
 - **No paywall** on halal information, distance, or listings. Search is free
 - **The ShareTheMeal claim** is YepItsHalal donating, not a WFP partnership, and
