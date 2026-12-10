@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import type { HygieneRecord } from './hygiene/display';
+import { readOrThrow } from './readOrThrow';
 import type {
   EvidenceStrength,
   HalalEvidence,
@@ -99,29 +100,20 @@ export const getRestaurantBySlug = cache(async function getRestaurantBySlug(
 ): Promise<FullRestaurant | null> {
   const supabase = publicClient();
 
-  const { data: restaurant } = await supabase
+  const restaurant = readOrThrow(
+    await supabase
     .from('restaurants_with_coords')
     .select(
       'id, name, slug, description, address, postcode, borough, phone, website_url, menu_url, socials, halal_classification, halal_evidence_strength, halal_summary, halal_checked_at, is_listed, is_searchable, is_candidate, catalogue_status, lat, lng, branch_label, cuisine_label, brand_id, prayer_facility, prayer_facility_note, prayer_facility_source, prayer_facility_at, merged_into'
     )
     .eq('slug', slug)
-    .maybeSingle();
+    .maybeSingle(),
+    'restaurant'
+  );
 
   if (!restaurant) return null;
 
-  const [
-    { data: brand },
-    { data: cuisineRows },
-    { data: photos },
-    { data: videos },
-    { data: hours },
-    { data: facts },
-    { data: offers },
-    { data: evidence },
-    { data: sources },
-    { data: hygiene },
-    { data: price },
-  ] = await Promise.all([
+  const results = await Promise.all([
     restaurant.brand_id
       ? supabase.from('brands').select('name, slug').eq('id', restaurant.brand_id).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -161,6 +153,23 @@ export const getRestaurantBySlug = cache(async function getRestaurantBySlug(
     // does not exist, and this fails alone instead of taking the page with it.
     supabase.from('restaurants').select('price_range').eq('id', restaurant.id).maybeSingle(),
   ]);
+  // Every part but the price must read, or the page would be kept with it
+  // missing (see readOrThrow). The price may fail alone, as said above.
+  const names = ['brand', 'cuisines', 'photos', 'videos', 'hours', 'facts', 'offers', 'evidence', 'sources', 'hygiene'];
+  names.forEach((what, i) => readOrThrow(results[i], what));
+  const [
+    { data: brand },
+    { data: cuisineRows },
+    { data: photos },
+    { data: videos },
+    { data: hours },
+    { data: facts },
+    { data: offers },
+    { data: evidence },
+    { data: sources },
+    { data: hygiene },
+    { data: price },
+  ] = results;
 
   const sortedEvidence = ((evidence ?? []) as HalalEvidence[]).sort(
     (a, b) =>
@@ -247,12 +256,10 @@ export interface NearbyPlace {
  * that record is gone or was itself merged. One step only, never a chain.
  */
 export const mergedTargetSlug = cache(async function mergedTargetSlug(id: string): Promise<string | null> {
-  const { data } = await publicClient()
-    .from('restaurants')
-    .select('slug')
-    .eq('id', id)
-    .is('merged_into', null)
-    .maybeSingle();
+  const data = readOrThrow(
+    await publicClient().from('restaurants').select('slug').eq('id', id).is('merged_into', null).maybeSingle(),
+    'merged record'
+  );
   return (data as { slug: string } | null)?.slug ?? null;
 });
 

@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { cleanRestaurantName } from './restaurantName';
+import { readOrThrow } from './readOrThrow';
 import type { EvidenceStrength, HalalClassification, HalalStatus } from './types';
 
 // The "Is it halal?" pages: one for every place in search, one for every chain
@@ -102,13 +103,16 @@ function toBranch(r: BranchRow): Branch {
 
 /** The branches of a chain that are in search, strongest evidence first. */
 export const getBranches = cache(async function getBranches(brandId: string): Promise<Branch[]> {
-  const { data } = await publicClient()
-    .from('restaurants')
-    .select(BRANCH_COLUMNS)
-    .eq('brand_id', brandId)
-    .eq('is_searchable', true)
-    .order('borough')
-    .limit(500);
+  const data = readOrThrow(
+    await publicClient()
+      .from('restaurants')
+      .select(BRANCH_COLUMNS)
+      .eq('brand_id', brandId)
+      .eq('is_searchable', true)
+      .order('borough')
+      .limit(500),
+    'branches'
+  );
   const order: Record<HalalStatus, number> = { fully_halal: 0, halal_options: 1, unverified: 2, unknown: 3 };
   return ((data ?? []) as BranchRow[]).map(toBranch).sort((a, b) => order[a.status] - order[b.status] || (a.borough ?? '').localeCompare(b.borough ?? ''));
 });
@@ -134,7 +138,7 @@ function hostOf(url: string | null): string | null {
 
 export const getChain = cache(async function getChain(slug: string): Promise<Chain | null> {
   const client = publicClient();
-  const { data: brand } = await client.from('brands').select('id, name, slug, website_url').eq('slug', slug).maybeSingle();
+  const brand = readOrThrow(await client.from('brands').select('id, name, slug, website_url').eq('slug', slug).maybeSingle(), 'chain');
   if (!brand) return null;
   const branches = await getBranches(brand.id);
   if (branches.length < MIN_CHAIN_BRANCHES || !branches.some((b) => b.status !== 'unknown')) return null;
@@ -142,12 +146,15 @@ export const getChain = cache(async function getChain(slug: string): Promise<Cha
   // The chain's own words: a statement quoted from the chain's website on any
   // of its branches. The most repeated one, which is the one it makes for all.
   const chainHost = hostOf(brand.website_url);
-  const { data: evidence } = await client
-    .from('restaurant_halal_evidence')
-    .select('kind, claim, source_name, source_url, excerpt, checked_at')
-    .in('restaurant_id', branches.map((b) => b.id))
-    .eq('is_current', true)
-    .in('kind', ['first_party_statement', 'certification_claim']);
+  const evidence = readOrThrow(
+    await client
+      .from('restaurant_halal_evidence')
+      .select('kind, claim, source_name, source_url, excerpt, checked_at')
+      .in('restaurant_id', branches.map((b) => b.id))
+      .eq('is_current', true)
+      .in('kind', ['first_party_statement', 'certification_claim']),
+    'chain statement'
+  );
   const tally = new Map<string, { excerpt: string; source_url: string | null; checked_at: string; n: number }>();
   for (const e of (evidence ?? []) as { claim: string; source_name: string; source_url: string | null; excerpt: string | null; checked_at: string }[]) {
     if (!e.excerpt || e.claim === 'not_halal') continue;
@@ -188,7 +195,8 @@ export const getChainIndex = cache(async function getChainIndex(): Promise<Chain
       .not('brand_id', 'is', null)
       .eq('is_searchable', true)
       .range(from, from + 999);
-    if (error || !data) break;
+    if (error) throw new Error(`Database read failed (chain index): ${error.message}`);
+    if (!data) break;
     rows.push(...(data as typeof rows));
     if (data.length < 1000) break;
   }
@@ -202,7 +210,7 @@ export const getChainIndex = cache(async function getChainIndex(): Promise<Chain
     .filter(([, c]) => Object.values(c).reduce((a, b) => a + b, 0) >= MIN_CHAIN_BRANCHES && c.unknown < Object.values(c).reduce((a, b) => a + b, 0))
     .map(([id]) => id);
   if (!ids.length) return [];
-  const { data: brands } = await client.from('brands').select('id, name, slug').in('id', ids);
+  const brands = readOrThrow(await client.from('brands').select('id, name, slug').in('id', ids), 'chain names');
   return ((brands ?? []) as { id: string; name: string; slug: string | null }[])
     .filter((b) => b.slug)
     .map((b) => {
@@ -223,7 +231,8 @@ export async function getListedSlugs(): Promise<{ slug: string; updated: string 
       .eq('is_listed', true)
       .order('slug')
       .range(from, from + 999);
-    if (error || !data) break;
+    if (error) throw new Error(`Database read failed (sitemap places): ${error.message}`);
+    if (!data) break;
     rows.push(...data.map((r) => ({ slug: r.slug as string, updated: (r.halal_checked_at as string | null) ?? null })));
     if (data.length < 1000) break;
   }
